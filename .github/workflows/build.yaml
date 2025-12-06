@@ -20,8 +20,6 @@ jobs:
         target:
           - chip: esp32c6
             flash_freq: 80m
-          - chip: esp32h2
-            flash_freq: 48m
 
     runs-on: ubuntu-latest
 
