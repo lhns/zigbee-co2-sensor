@@ -155,6 +155,12 @@ void pm_dump(void *pvParameters)
 }
 #endif
 
+void auto_restart(void *pvParameters)
+{
+    vTaskDelay(60000 / portTICK_PERIOD_MS);
+    while (1) {}
+}
+
 void app_main(void)
 {
     configure_internal_antenna();
@@ -170,6 +176,7 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_zb_platform_config(&config));
     /* hardware related and device init */
     xTaskCreate(esp_zb_task, "Zigbee_main", 4096, NULL, 5, &xZigbeeTask);
+    xTaskCreate(auto_restart, "auto_restart", 4096, NULL, 5, NULL);
 #if DEBUG_SLEEP
     xTaskCreate(pm_dump, "pm_dump", 4096, NULL, 5, NULL);
 #endif
