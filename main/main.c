@@ -157,8 +157,17 @@ void pm_dump(void *pvParameters)
 
 void auto_restart(void *pvParameters)
 {
-    vTaskDelay(60000 / portTICK_PERIOD_MS);
-    while (1) {}
+    while (1)
+    {
+        ESP_LOGI(TAG, "Starting Zigbee_main");
+        xTaskCreate(esp_zb_task, "Zigbee_main", 4096, NULL, 5, &xZigbeeTask);
+        vTaskDelay(120000 / portTICK_PERIOD_MS);
+        if(xZigbeeTask != NULL)
+        {
+            ESP_LOGI(TAG, "Deleting Zigbee_main");
+            vTaskDelete(xZigbeeTask);
+        }
+    }
 }
 
 void app_main(void)
@@ -175,8 +184,8 @@ void app_main(void)
     /* load Zigbee light_bulb platform config to initialization */
     ESP_ERROR_CHECK(esp_zb_platform_config(&config));
     /* hardware related and device init */
-    xTaskCreate(esp_zb_task, "Zigbee_main", 4096, NULL, 5, &xZigbeeTask);
-    xTaskCreate(auto_restart, "auto_restart", 4096, NULL, 5, NULL);
+    //xTaskCreate(esp_zb_task, "Zigbee_main", 4096, NULL, 5, &xZigbeeTask);
+    xTaskCreate(auto_restart, "auto_restart", 4096, NULL, 10, NULL);
 #if DEBUG_SLEEP
     xTaskCreate(pm_dump, "pm_dump", 4096, NULL, 5, NULL);
 #endif
